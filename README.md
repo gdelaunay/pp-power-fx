@@ -1,4 +1,6 @@
-<img src="pp-powerfx.svg" width="88" align="right" alt="logo du fork">
+<p align="center">
+  <img src="pp-powerfx.svg" width="88" alt="logo du fork">
+</p>
 
 # Pp.PowerFx
 
@@ -138,7 +140,7 @@ https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json
 ```bash
 dotnet nuget push "artifacts/*.nupkg" \
   --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
-  --api-key "$FORGEJO_TOKEN"
+  --api-key "$NUGET_TOKEN"
 ```
 
 Côté consommateur : `nuget.config` avec ce feed + nuget.org et un
@@ -157,7 +159,7 @@ trieraient dessous.
   upstream, sur le runner Windows (plateforme d'upstream) ;
 - `release.yml` — sur étiquette `v*` : gate (tag == version calculée, puis les
   mêmes tests), pack, et `dotnet nuget push` vers le feed Forgejo
-  (secret `FORGEJO_TOKEN`, permission *package write*).
+  (secret `NUGET_TOKEN`, permission *package write*).
 
 Les trois suites sont lancées même si l'une échoue, pour voir tous les échecs
 d'un coup.

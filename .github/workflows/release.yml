@@ -12,7 +12,7 @@ name: Release
 #   Forgejo : self-hosté — Windows sur le poste Fractal, label windows-latest.
 #             Le label est un nom de routage, pas un OS.
 #
-# Secret requis : FORGEJO_TOKEN (token Forgejo, permission package write).
+# Secret requis : NUGET_TOKEN (token Forgejo, permission package write).
 
 on:
   push:
@@ -68,9 +68,9 @@ jobs:
           done
       - name: Push vers le feed Forgejo
         env:
-          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
         run: |
           dotnet nuget push "artifacts/*.nupkg" \
             --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
-            --api-key "$FORGEJO_TOKEN" \
+            --api-key "$NUGET_TOKEN" \
             --skip-duplicate
