@@ -1,0 +1,70 @@
+name: Release
+
+# Sur étiquette v* : gate (tag == version calculée + suite de tests upstream)
+# puis pack des trois paquets et push vers le feed NuGet Forgejo.
+#
+# Ce fichier vit dans .github/workflows — GitHub le lit nativement, Forgejo le
+# lit en repli (pas de dossier .forgejo/workflows : Forgejo ne lit que le
+# premier dossier trouvé).
+#
+# Runners :
+#   GitHub  : hébergés (ubuntu-latest).
+#   Forgejo : self-hostés — Linux sur le poste Debian/KDE (p350), label
+#             ubuntu-latest. Le label est un nom de routage, pas un OS.
+#
+# Secret requis : FORGEJO_TOKEN (token Forgejo, permission package write).
+
+on:
+  push:
+    tags: ['v*']
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            7.0.x
+            10.0.x
+      - name: Gate — étiquette == version calculée
+        run: |
+          expected="$(dotnet msbuild src/libraries/Microsoft.PowerFx.Core/Microsoft.PowerFx.Core.csproj \
+            -getProperty:PackageVersion)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$expected" ]; then
+            echo "::error::étiquette $GITHUB_REF_NAME ≠ version calculée $expected (UpstreamVersion + ForkRevision dans Directory.Build.targets) — bumper avant de tagger."
+            exit 1
+          fi
+      - name: Gate — tests
+        run: |
+          for t in Core Interpreter Json; do
+            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release
+          done
+
+  publish:
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Pack
+        run: |
+          for p in Core Interpreter Json; do
+            dotnet pack "src/libraries/Microsoft.PowerFx.$p/Microsoft.PowerFx.$p.csproj" -c Release -o artifacts
+          done
+      - name: Push vers le feed Forgejo
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+        run: |
+          dotnet nuget push "artifacts/*.nupkg" \
+            --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
+            --api-key "$FORGEJO_TOKEN" \
+            --skip-duplicate

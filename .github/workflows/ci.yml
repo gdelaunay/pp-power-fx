@@ -1,0 +1,54 @@
+name: CI
+
+# Build et suite de tests upstream à chaque push et pull request.
+#
+# Ce fichier vit dans .github/workflows — GitHub le lit nativement, Forgejo le
+# lit en repli (pas de dossier .forgejo/workflows : Forgejo ne lit que le
+# premier dossier trouvé).
+#
+# Runners :
+#   GitHub  : hébergés (ubuntu-latest).
+#   Forgejo : self-hostés — Linux sur le poste Debian/KDE (p350), label
+#             ubuntu-latest. Le label est un nom de routage, pas un OS.
+#
+# Pas de job Windows : les tests upstream dépendent de la culture système et
+# échouent par centaines sur un Windows français (messages et noms d'affichage
+# localisés), y compris sur la branche upstream non modifiée. Seul le Linux en
+# culture neutre donne la suite verte.
+
+on:
+  push:
+    branches: [pp/1.8]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # 10.0.x construit, 7.0.x fournit le runtime des tests (cible net7.0).
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            7.0.x
+            10.0.x
+      - name: Build
+        run: |
+          for p in Core Interpreter Json; do
+            dotnet build "src/libraries/Microsoft.PowerFx.$p/Microsoft.PowerFx.$p.csproj" -c Release
+          done
+      - name: Tests upstream
+        run: |
+          for t in Core Interpreter Json; do
+            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release
+          done

@@ -1,0 +1,79 @@
+<Project>
+
+  <!--
+    Delta du fork Pp.PowerFx (voir README.md). Ce fichier est importé après
+    src/Directory.Build.props et après le corps des .csproj : les propriétés
+    définies ici gagnent sur celles d'upstream. Aucun .csproj n'est modifié.
+
+    Nerdbank.GitVersioning (version.json) n'écrase pas une version déjà fixée :
+    ses propriétés sont marquées HonorPresetValue, une valeur définie à
+    l'évaluation est conservée.
+  -->
+
+  <PropertyGroup>
+    <UpstreamVersion>1.8.1</UpstreamVersion>
+    <ForkRevision Condition="'$(ForkRevision)' == ''">1</ForkRevision>
+    <PpPackageVersion>$(UpstreamVersion)-pp.$(ForkRevision)</PpPackageVersion>
+  </PropertyGroup>
+
+  <!--
+    Strong-naming coupé partout : les InternalsVisibleTo du fork sont nus
+    (scripts/apply-pp-delta.sh retire les PublicKey dont dépend la signature),
+    ce qui n'est accepté qu'entre assemblies non signées.
+  -->
+  <PropertyGroup>
+    <SignAssembly>false</SignAssembly>
+    <DelaySign>false</DelaySign>
+    <AssemblyOriginatorKeyFile></AssemblyOriginatorKeyFile>
+    <PublicSign>false</PublicSign>
+  </PropertyGroup>
+
+  <!--
+    Microsoft.PowerFx.Transport.Attributes n'est pas republié par le fork :
+    Core continue de le référencer en ProjectReference, mais le paquet produit
+    doit dépendre de la version officielle 1.8.1 de nuget.org.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Microsoft.PowerFx.Transport.Attributes'">
+    <Version>$(UpstreamVersion)</Version>
+    <PackageVersion>$(UpstreamVersion)</PackageVersion>
+  </PropertyGroup>
+
+  <!--
+    Les trois paquets publiés. RootNamespace est figé : les noms des ressources
+    manifestes embarquées en dépendent (StringResources charge
+    "Microsoft.PowerFx.Core.strings.PowerFxResources" et
+    "Microsoft.PowerFx.Interpreter.strings.PowerFxRuntimeResources"), or
+    RootNamespace suit AssemblyName par défaut.
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Microsoft.PowerFx.Core' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Interpreter' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Json'">
+    <AssemblyName>$(MSBuildProjectName.Replace('Microsoft.PowerFx.', 'Pp.PowerFx.'))</AssemblyName>
+    <!--
+      TargetName / TargetFileName / TargetPath / DocumentationFile sont calculés
+      par Microsoft.Common.CurrentVersion.targets, importé avant Directory.Build.targets :
+      sans ces lignes, le .dll (et donc le contenu du .nupkg) garde le nom upstream.
+    -->
+    <TargetName>$(AssemblyName)</TargetName>
+    <TargetFileName>$(TargetName)$(TargetExt)</TargetFileName>
+    <TargetPath>$(TargetDir)$(TargetFileName)</TargetPath>
+    <DocumentationFile>$(IntermediateOutputPath)$(TargetName).xml</DocumentationFile>
+    <PackageId>$(AssemblyName)</PackageId>
+    <RootNamespace>$(MSBuildProjectName)</RootNamespace>
+    <Version>$(PpPackageVersion)</Version>
+    <PackageVersion>$(PpPackageVersion)</PackageVersion>
+    <RepositoryUrl>https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx</RepositoryUrl>
+    <PackageProjectUrl>https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx</PackageProjectUrl>
+    <Description>Fork de $(MSBuildProjectName) $(UpstreamVersion) (accès internes via InternalsVisibleTo).</Description>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Microsoft.PowerFx.Core' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Interpreter' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Json'">
+    <Compile Include="$(MSBuildThisFileDirectory)src\pp\AssemblyInfo.Pp.cs" Link="Properties\AssemblyInfo.Pp.cs" />
+    <!--
+      PackageIcon est déclaré pour tous les paquets, mais l'item qui l'embarque n'est
+      ajouté par src/Directory.Build.props que si GeneratePackageOnBuild est vrai au
+      moment de l'import des props : on l'ajoute ici pour Interpreter et Json.
+    -->
+    <None Remove="$(MSBuildProjectDirectory)\icon.png" />
+    <None Include="$(MSBuildProjectDirectory)\icon.png" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

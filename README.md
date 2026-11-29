@@ -1,77 +1,159 @@
-# <img src="https://user-images.githubusercontent.com/70824102/194465962-481fa7ec-0d42-4037-bdd2-f84710272329.png" width="25"> Microsoft Power Fx
+# Pp.PowerFx
 
-<img alt="PowerFX usage example, displaying a simple slider" src="https://learn.microsoft.com/pt-br/power-platform/power-fx/media/overview/always-live.gif" width="750">
+Fork de [Microsoft Power Fx](https://github.com/microsoft/Power-Fx) dont le seul
+objet est de **publier des paquets qui ouvrent leurs internes** aux assemblies
+consommatrices, sans que celles-ci aient à publiciser l'IL ni à signer.
 
-> Microsoft Power Fx is a low-code general purpose programming language based on spreadsheet-like formulas.  It is a strongly typed, declarative, and functional language, with imperative logic and state management available as needed.  
+- Base upstream : Microsoft.PowerFx **1.8.1** — branche upstream `release/1.8`
+  (commit `Cut public release 1.8.0`), conservée intacte sur `origin`.
+- Branche de travail : `pp/1.8` (branche par défaut du dépôt).
+- Paquets produits : `Pp.PowerFx.Core`, `Pp.PowerFx.Interpreter`,
+  `Pp.PowerFx.Json`, versionnés `<version upstream>-pp.<révision fork>`
+  (ex. `1.8.1-pp.1`).
+- Licence : MIT (Copyright Microsoft Corporation), identique à upstream.
 
-> Power Fx started with Power Apps canvas apps and that is where [you can experience it now](https://powerapps.microsoft.com/en-us/).  We are in the process of extracting the language from that product so that we can use it in more Microsoft Power Platform products and make it available here for you to use.  That's going to take some time and we will report on our progress here and on the [Power Apps blog](https://powerapps.microsoft.com/en-us/blog/).  
+## Delta du fork
 
-> A start on the language documentation is [available in the docs folder](docs/overview.md).  As with the implementation, it is being extracted from the Power Apps documentation and generalized and that too is going to take some time.
+Aucun `.csproj` d'upstream n'est modifié. Tout le comportement du fork vient de
+trois fichiers, plus une transformation mécanique rejouée à chaque rebase.
 
-## Summary
+| Fichier | Rôle |
+|---|---|
+| `Directory.Build.targets` | signature, renommage assembly/paquet, version, métadonnées, injection de l'IVT, icône |
+| `src/pp/AssemblyInfo.Pp.cs` | liste `InternalsVisibleTo` du fork |
+| `scripts/apply-pp-delta.sh` | retire `, PublicKey=…` des `AssemblyProperties.cs` d'upstream |
 
-- [Vision](#vision)
-- [Overview](#overview)
-- [Packages](#packages)
-- [Daily Builds](#daily-builds)
-- [Samples](#samples)
-- [Contributing](#contributing)
-- [Trademarks](#trademarks)
+### Signature coupée
 
-## Vision
+Upstream signe ses assemblies (nom fort, signature différée) et déclare ses
+`InternalsVisibleTo` avec une clé publique. Une assembly non signée ne peut pas
+satisfaire un tel ami (`CS1726`) : le fork coupe donc le strong-naming
+globalement (`SignAssembly`, `DelaySign`, `AssemblyOriginatorKeyFile`) et
+`scripts/apply-pp-delta.sh` retire les `, PublicKey=…`. Les assemblies du fork
+sortent en `PublicKeyToken=null`.
 
-The easiest and most powerful ​system to express business logic for ​everyone, everywhere.
+Corollaire : **le nom d'assembly des consommateurs est contractuel**. Renommer
+`Pp.Canvas`, `PpFx` ou `pp-canvas` coupe l'accès aux internes ; c'est un
+changement d'API, pas un détail de build.
 
-## Overview
+### Renommage assembly et paquet
 
-| [<img width="350" alt="PowerFX overview video thumbnail" src="https://user-images.githubusercontent.com/70824102/194465349-0e78a62c-cebd-4d57-9f3b-df6a371127ee.png">](https://www.youtube-nocookie.com/embed/ik6k89WNjuk) | For those new to Power-Fx, this video should answer many of your questions: <br> [Power Fx: the Programming Language for Low Code and what it means for Developers](https://www.youtube-nocookie.com/embed/ik6k89WNjuk) |
-| ---- | ---- |
+Pour `Microsoft.PowerFx.Core`, `.Interpreter` et `.Json` :
 
-## Packages
+- `AssemblyName` / `PackageId` : `Pp.PowerFx.*` (évite le conflit muet avec les
+  assemblies officielles de même nom) ;
+- `RootNamespace` **figé** à `Microsoft.PowerFx.*` : les noms de ressources
+  manifestes embarquées en dépendent (`StringResources` charge
+  `Microsoft.PowerFx.Core.strings.PowerFxResources`, `RuntimeStringResources`
+  charge `Microsoft.PowerFx.Interpreter.strings.PowerFxRuntimeResources`) ;
+- `TargetName` / `TargetPath` / `DocumentationFile` réalignés : ils sont déjà
+  calculés quand `Directory.Build.targets` est importé, sinon le `.dll` du
+  paquet garde le nom upstream ;
+- namespaces C# inchangés (`Microsoft.PowerFx.*`) : aucun `using` à retoucher
+  chez les consommateurs ;
+- métadonnées de paquet : `RepositoryUrl`, `PackageProjectUrl`, description
+  « fork de … 1.8.1 ».
 
-| Name                                     | Released Package |
-|------------------------------------------|------------------|
-| Microsoft.PowerFx.Core                   | [![BotBuilder Badge](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Core?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Core/) |
-| Microsoft.PowerFx.Connectors             | [![BotBuilder Badge](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Connectors?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Core.Connectors/) |
-| Microsoft.PowerFx.Json                   | [![BotBuilder Badge](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Json?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Core.Json/) |
-| Microsoft.PowerFx.Core.Tests             | [![BotBuilder Badge](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Core.Tests?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Core.Tests/) |
-| Microsoft.PowerFx.Interpreter            | [![BotBuilder Badge](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Interpreter?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Interpreter/) |
-| Microsoft.PowerFx.LanguageServerProtocol | [![BotBuilder Badge](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.LanguageServerProtocol?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.LanguageServerProtocol/) |
-| Microsoft.PowerFx.Transport.Attributes   | [![BotBuilder Badge](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Transport.Attributes?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Transport.Attributes/) |
+`Microsoft.PowerFx.Transport.Attributes` n'est pas republié : `Pp.PowerFx.Core`
+dépend du paquet officiel `1.8.1` de nuget.org.
 
-## Daily Builds
-Daily builds of the Power Fx packages are published to Azure Artifacts. 
-- The [Azure Artifacts daily feed](https://dev.azure.com/Power-Fx/Power%20Fx/_artifacts/feed/PowerFx) carries the most recent packages. To consume them, specify this package source: 
+### InternalsVisibleTo
+
+`src/pp/AssemblyInfo.Pp.cs` est compilé dans les trois paquets et déclare :
+
 ```
-https://pkgs.dev.azure.com/Power-Fx/7dd30b4a-31be-4ac9-a649-e6addd4d5b0a/_packaging/PowerFx/nuget/v3/index.json
+Pp.Canvas, Pp.Canvas.Tests, PpFx, pp-canvas, PpCanvas.Tests   (consommateurs)
+Pp.PowerFx.Interpreter, Pp.PowerFx.Json                       (inter-paquets)
 ```
 
-- For detailed instructions [visit this page](dailyBuilds.md).
+Les deux dernières lignes sont indispensables : le renommage d'assembly de
+`Core` fait que les IVT upstream (`Microsoft.PowerFx.Interpreter`,
+`Microsoft.PowerFx.Json`) ne correspondent plus.
 
-## Samples
-There are samples demonstrating how to consume Power Fx at: https://github.com/microsoft/power-fx-host-samples
+`Microsoft.PowerFx.Connectors`, `.Repl` et `.LanguageServerProtocol` ne sont
+pas publiés : ils restent dans l'arbre, compilés contre `Pp.PowerFx.Core`, mais
+ne sont pas packagés.
 
-You can also see usage examples in the [unit tests](https://github.com/microsoft/Power-Fx/tree/main/src/tests).
+## Build, tests, pack
 
-## Contributing
+Prérequis : SDK .NET 10 (les tests ciblent net7.0, le runtime 7.0 suffit pour
+les exécuter).
 
-This project welcomes contributions and suggestions.  Most contributions require you to agree to a
-Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
-the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
+```bash
+# libs
+for p in Core Interpreter Json; do
+  dotnet build "src/libraries/Microsoft.PowerFx.$p/Microsoft.PowerFx.$p.csproj" -c Release
+done
 
-When you submit a pull request, a CLA bot will automatically determine whether you need to provide
-a CLA and decorate the PR appropriately (e.g., status check, comment). Simply follow the instructions
-provided by the bot. You will only need to do this once across all repos using our CLA.
+# suite upstream (non-régression du delta)
+for t in Core Interpreter Json; do
+  dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release
+done
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
-contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+# paquets
+for p in Core Interpreter Json; do
+  dotnet pack "src/libraries/Microsoft.PowerFx.$p/Microsoft.PowerFx.$p.csproj" -c Release -o artifacts
+done
+```
 
-## Trademarks
+Les tests upstream dépendent de la culture du système : sur un poste Windows
+français, environ 590 tests échouent sur des messages et noms d'affichage
+localisés, **à l'identique sur `release/1.8` non modifié**. La CI les exécute
+sur Linux en culture neutre, où la suite est verte. Pour comparer sur un poste
+local, lancer la même commande dans un worktree de `origin/release/1.8`.
 
-This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft 
-trademarks or logos is subject to and must follow 
-[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft sponsorship.
-Any use of third-party trademarks or logos are subject to those third-party's policies.
-  
+## Publication
+
+Feed NuGet Forgejo, un feed par propriétaire :
+
+```
+https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json
+```
+
+```bash
+dotnet nuget push "artifacts/*.nupkg" \
+  --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
+  --api-key "$FORGEJO_TOKEN"
+```
+
+Côté consommateur : `nuget.config` avec ce feed + nuget.org et un
+`<packageSourceMapping>` routant `Pp.PowerFx.*` vers Forgejo, `*` vers
+nuget.org ; référence épinglée (`[1.8.1-pp.1]`), jamais de range — une
+préversion n'est retenue par NuGet que nommée explicitement.
+
+Ne jamais publier une version du fork sans suffixe `-pp.N` : tous les `-pp.N`
+trieraient dessous.
+
+## CI
+
+`.github/workflows/` (GitHub le lit nativement, Forgejo en repli) :
+
+- `ci.yml` — sur push et pull request : build des trois libs et suite de tests
+  upstream, sur Linux uniquement (les tests dépendent de la culture système) ;
+- `release.yml` — sur étiquette `v*` : gate (tag == version calculée, puis les
+  mêmes tests), pack, et `dotnet nuget push` vers le feed Forgejo
+  (secret `FORGEJO_TOKEN`, permission *package write*).
+
+L'étiquette doit valoir la version calculée (`v1.8.1-pp.1` → `1.8.1-pp.1`), le
+gate échoue sinon.
+
+## Rebase sur une nouvelle release upstream
+
+1. `git fetch upstream --tags` ; nouveau tag de release (ex. `v1.8.2`) →
+   branche `pp/1.8` rebasée sur `upstream/release/1.8` via un worktree ou
+   `git rebase --onto`.
+2. Rejouer le delta mécanique : `bash scripts/apply-pp-delta.sh` (retrait des
+   `PublicKey=…`). Les autres fichiers du delta sont les nôtres : ils ne
+   devraient produire aucun conflit. Un conflit ici signale un delta trop gros.
+3. Mettre à jour `UpstreamVersion` dans `Directory.Build.targets` et remettre
+   `ForkRevision` à `1`.
+4. `dotnet test` complet (voir ci-dessus ; comparer à la baseline upstream si
+   la machine n'est pas en culture neutre).
+5. Tag `v<version>-pp.1`, push : la CI packe et publie.
+6. Bump des versions chez les consommateurs (revue de diff, pas automatique).
+
+## Reste hors périmètre
+
+La sémantique canvas, l'assemblage du modèle d'app et le produit `Pp.Canvas`
+vivent dans `Pp.Canvas`, pas ici. Toute divergence de comportement avec
+upstream est un bug upstream ou une couche au-dessus.
