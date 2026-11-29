@@ -63,17 +63,19 @@
     <RepositoryUrl>https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx</RepositoryUrl>
     <PackageProjectUrl>https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx</PackageProjectUrl>
     <Description>Fork de $(MSBuildProjectName) $(UpstreamVersion) (accès internes via InternalsVisibleTo).</Description>
+    <!-- Icône du fork : PackageIcon (et l'ancien PackageIconUrl) ne pointent pas sur l'icône de Microsoft. -->
+    <PackageIcon>pp-icon.png</PackageIcon>
+    <PackageIconUrl></PackageIconUrl>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Microsoft.PowerFx.Core' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Interpreter' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Json'">
     <Compile Include="$(MSBuildThisFileDirectory)src\pp\AssemblyInfo.Pp.cs" Link="Properties\AssemblyInfo.Pp.cs" />
     <!--
-      PackageIcon est déclaré pour tous les paquets, mais l'item qui l'embarque n'est
-      ajouté par src/Directory.Build.props que si GeneratePackageOnBuild est vrai au
-      moment de l'import des props : on l'ajoute ici pour Interpreter et Json.
+      Icône : on retire l'icon.png de Microsoft ajouté par src/Directory.Build.props
+      (conditionné à GeneratePackageOnBuild) et on embarque celle du fork.
     -->
     <None Remove="$(MSBuildProjectDirectory)\icon.png" />
-    <None Include="$(MSBuildProjectDirectory)\icon.png" Pack="true" PackagePath="\" />
+    <None Include="$(MSBuildThisFileDirectory)src\pp\pp-icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <!--
     Projets de test (net7.0 uniquement : [ModuleInitializer] n'existe pas en

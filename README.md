@@ -1,4 +1,4 @@
-<img src="PowerFx_scalable.svg" width="48" align="right" alt="logo Power Fx">
+<img src="pp-powerfx.svg" width="88" align="right" alt="logo du fork">
 
 # Pp.PowerFx
 
@@ -9,8 +9,8 @@
 Fork **non officiel** de [Microsoft Power Fx](https://github.com/microsoft/Power-Fx)
 dont le seul objet est de **publier des paquets qui ouvrent leurs internes** aux
 assemblies consommatrices, sans que celles-ci aient à publiciser l'IL ni à
-signer. Ni affilié ni approuvé par Microsoft : « Power Fx » et son logo restent
-la propriété de Microsoft.
+signer. Ni affilié ni approuvé par Microsoft : « Power Fx » reste la propriété
+de Microsoft.
 
 - Base upstream : Microsoft.PowerFx **1.8.1** — branche upstream `release/1.8`
   (commit `Cut public release 1.8.0`), conservée intacte sur `origin`.
