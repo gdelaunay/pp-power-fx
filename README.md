@@ -149,9 +149,11 @@ https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json
 ```
 
 ```bash
-dotnet nuget push "artifacts/*.nupkg" \
-  --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
-  --api-key "$NUGET_TOKEN"
+for pkg in artifacts/*.nupkg; do
+  dotnet nuget push "$pkg" \
+    --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
+    --api-key "$NUGET_TOKEN"
+done
 ```
 
 Côté consommateur : `nuget.config` avec ce feed + nuget.org et un

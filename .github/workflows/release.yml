@@ -77,10 +77,14 @@ jobs:
         env:
           NUGET_TOKEN: ${{ secrets.NUGET_TOKEN }}
         run: |
-          dotnet nuget push "artifacts/*.nupkg" \
-            --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
-            --api-key "$NUGET_TOKEN" \
-            --skip-duplicate
+          # Pas de glob entre guillemets : dotnet nuget push n'étend pas les motifs
+          # et bash ne l'étend pas dans "…".
+          for pkg in artifacts/*.nupkg; do
+            dotnet nuget push "$pkg" \
+              --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
+              --api-key "$NUGET_TOKEN" \
+              --skip-duplicate
+          done
       - name: Release du tag (assets .nupkg)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
