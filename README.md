@@ -1,28 +1,36 @@
-<p align="center">
-  <img src="pp-powerfx.svg" width="88" alt="logo du fork">
-</p>
+<div align="center">
+
+<img src="pp-powerfx.svg" alt="Pp.PowerFx" width="88" height="88" />
 
 # Pp.PowerFx
 
-[![ci](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions/workflows/ci.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions)
-[![base](https://img.shields.io/badge/base-Power%20Fx%201.8.1-blue)](https://github.com/microsoft/Power-Fx)
-![licence](https://img.shields.io/badge/licence-MIT-green)
+**Fork de Microsoft Power Fx 1.8.1, socle du runtime [`Pp.Canvas`](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas).**
 
-Fork **non officiel** de [Microsoft Power Fx](https://github.com/microsoft/Power-Fx)
-dont le seul objet est de **publier des paquets qui ouvrent leurs internes** aux
-assemblies consommatrices, sans que celles-ci aient à publiciser l'IL ni à
-signer. Ni affilié ni approuvé par Microsoft : « Power Fx » reste la propriété
-de Microsoft.
+[![CI](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions/workflows/ci.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions)
+[![Base](https://img.shields.io/badge/base-Power%20Fx%201.8.1-blue)](https://github.com/microsoft/Power-Fx)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-- Base upstream : Microsoft.PowerFx **1.8.1** — branche upstream `release/1.8`
-  (commit `Cut public release 1.8.0`), conservée intacte sur `origin`.
-- Branche de travail : `pp/1.8` (branche par défaut du dépôt).
-- Paquets produits : `Pp.PowerFx.Core`, `Pp.PowerFx.Interpreter`,
-  `Pp.PowerFx.Json`, versionnés `<version upstream>-pp.<révision fork>`
-  (ex. `1.8.1-pp.1`).
-- Licence : MIT (Copyright Microsoft Corporation), identique à upstream.
-- Langage, documentation et exemples : [dépôt upstream](https://github.com/microsoft/Power-Fx)
-  (`docs/`) ; ce dépôt ne contient que le delta de packaging.
+[**Upstream**](https://github.com/microsoft/Power-Fx) · [**Delta du fork**](#delta-du-fork) · [**Build et tests**](#build-tests-pack) · [**Publication**](#publication) · [**Rebase**](#rebase-sur-une-nouvelle-release-upstream)
+
+</div>
+
+---
+
+Fork **non officiel** de [Microsoft Power Fx](https://github.com/microsoft/Power-Fx) :
+« Power Fx » reste la propriété de Microsoft, ce dépôt n'étant ni affilié ni
+approuvé par Microsoft.
+
+Il distribue `Pp.PowerFx.Core`, `.Interpreter` et `.Json` avec leurs internes
+ouverts aux assemblies autorisées : les consommateurs prennent une
+`PackageReference` et rien d'autre, ni publicisation IL ni signature forte.
+
+| | |
+|---|---|
+| **Base upstream** | Microsoft.PowerFx **1.8.1** — branche `release/1.8` (commit `Cut public release 1.8.0`), conservée intacte sur `origin` |
+| **Branche de travail** | `pp/1.8` (branche par défaut du dépôt) |
+| **Paquets** | `Pp.PowerFx.Core`, `Pp.PowerFx.Interpreter`, `Pp.PowerFx.Json` — `<version upstream>-pp.<révision fork>` (ex. `1.8.1-pp.1`) |
+| **Licence** | MIT (Copyright Microsoft Corporation), identique à upstream |
+| **Langage et documentation** | [dépôt upstream](https://github.com/microsoft/Power-Fx) (`docs/`) ; ce dépôt ne contient que le delta de packaging |
 
 ## Delta du fork
 
