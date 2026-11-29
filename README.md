@@ -8,11 +8,11 @@
 
 [![CI](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions/workflows/ci.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions)
 [![Release workflow](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions/workflows/release.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases)
-[![Release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Frepos%2Fgdelaunay%2Fpp-power-fx%2Freleases%2Flatest&query=%24.tag_name&label=release&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases)
-[![Base](https://img.shields.io/badge/base-Power%20Fx%201.8.1-blue)](https://github.com/microsoft/Power-Fx)
+[![Release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Frepos%2Fgdelaunay%2Fpp-power-fx%2Freleases%2Flatest&query=%24.tag_name&label=release&color=C93C71)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases)
+[![Base](https://img.shields.io/badge/base-Power%20Fx%201.8.1-7E2159)](https://github.com/microsoft/Power-Fx)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[**Upstream**](https://github.com/microsoft/Power-Fx) · [**Releases**](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases) · [**Paquets**](https://forgejo.gdelaunay.fr/gdelaunay/-/packages) · [**Delta du fork**](#delta-du-fork) · [**Build et tests**](#build-tests-pack) · [**Publication**](#publication) · [**Rebase**](#rebase-sur-une-nouvelle-release-upstream)
+[**Upstream**](https://github.com/microsoft/Power-Fx) · [**Releases**](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases) · [**Paquets**](https://forgejo.gdelaunay.fr/gdelaunay/-/packages) · [**Delta du fork**](#delta-du-fork) · [**Build et tests**](#build-tests-pack) · [**Publication**](#publication) · [**CI**](#ci) · [**Rebase**](#rebase-sur-une-nouvelle-release-upstream)
 
 </div>
 
@@ -28,7 +28,7 @@ ouverts aux assemblies autorisées : les consommateurs prennent une
 
 | | |
 |---|---|
-| **Base upstream** | Microsoft.PowerFx **1.8.1** — branche `release/1.8` (commit `Cut public release 1.8.0`), conservée intacte sur `origin` |
+| **Base upstream** | Microsoft.PowerFx **1.8.1** — branche `release/1.8`, conservée intacte sur `origin` |
 | **Branche de travail** | `pp/1.8` (branche par défaut du dépôt) |
 | **Paquets** | `Pp.PowerFx.Core`, `Pp.PowerFx.Interpreter`, `Pp.PowerFx.Json` — `<version upstream>-pp.<révision fork>` (ex. `1.8.1-pp.1`) |
 | **Licence** | MIT (Copyright Microsoft Corporation), identique à upstream |
@@ -36,20 +36,17 @@ ouverts aux assemblies autorisées : les consommateurs prennent une
 
 ## Paquets
 
-| Name | Released Package |
+| Paquet | Version publiée |
 |------|------------------|
-| `Pp.PowerFx.Core` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Core&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.core) |
-| `Pp.PowerFx.Interpreter` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Interpreter&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.interpreter) |
-| `Pp.PowerFx.Json` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Json&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.json) |
-| `Microsoft.PowerFx.Transport.Attributes` | [![NuGet](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Transport.Attributes?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Transport.Attributes/) |
+| `Pp.PowerFx.Core` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Core&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=C93C71)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.core) |
+| `Pp.PowerFx.Interpreter` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Interpreter&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=C93C71)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.interpreter) |
+| `Pp.PowerFx.Json` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Json&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=C93C71)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.json) |
+| `Microsoft.PowerFx.Transport.Attributes` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fazuresearch-usnc.nuget.org%2Fquery%3Fq%3DPackageId%253AMicrosoft.PowerFx.Transport.Attributes%26take%3D1&query=%24.data%5B0%5D.version&label=Latest&logo=nuget&color=7E2159)](https://www.nuget.org/packages/Microsoft.PowerFx.Transport.Attributes/) |
 
 Versionnés `<version upstream>-pp.<révision fork>` (ex. `1.8.1-pp.1`) et publiés
 sur le feed Forgejo. `Microsoft.PowerFx.Transport.Attributes` reste celui de
 nuget.org, en `1.8.1` ; les autres projets de la solution (`Connectors`, `Repl`,
 `LanguageServerProtocol`) ne sont pas publiés.
-
-Badges : `dynamic/json` de shields sur l'API Forgejo, le filtre `q` réduisant la
-liste à un paquet (`$[0].version`).
 
 ## Delta du fork
 
@@ -98,7 +95,7 @@ dépend du paquet officiel `1.8.1` de nuget.org.
 
 `src/pp/AssemblyInfo.Pp.cs` est compilé dans les trois paquets et déclare :
 
-```
+```text
 Pp.Canvas, Pp.Canvas.Tests, PpFx, pp-canvas, PpCanvas.Tests   (consommateurs)
 Pp.PowerFx.Interpreter, Pp.PowerFx.Json                       (inter-paquets)
 ```
@@ -113,7 +110,7 @@ ne sont pas packagés.
 
 Une liste nominative plutôt que des internes passés en `public` : `Core` compte
 681 types `internal`, qu'il faudrait patcher un par un dans les fichiers les
-plus remués d'upstream (conflits à chaque rebase) et qui casseraient
+plus remaniés d'upstream (conflits à chaque rebase) et qui casseraient
 `PublicSurfaceTests`, qui vérifie la surface publique exacte. Coût de l'IVT :
 une ligne par consommateur, dans un fichier à nous.
 
@@ -155,11 +152,11 @@ explicitement de culture (validation des `fr-FR`, etc.) ne sont pas affectés.
 Un seul test reste dépendant de l'environnement et est exclu dans les
 workflows : `CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest`
 compare le message d'une `SocketException`, localisé par **l'OS** et non par
-.NET — il n'est vert que sur un Windows anglais.
+.NET — il ne passe que sur un Windows en anglais.
 
 ## Publication
 
-Feed NuGet Forgejo, un feed par propriétaire :
+Feed NuGet Forgejo, rattaché au propriétaire `gdelaunay` :
 
 ```
 https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json
@@ -194,11 +191,11 @@ trieraient dessous.
 - `release.yml` — sur étiquette `v*` : gate (tag == version calculée, puis les
   mêmes tests), pack, `dotnet nuget push` vers le feed Forgejo (secret
   `NUGET_TOKEN`, permission *package write*), puis création de la release du tag
-  avec les `.nupkg` en assets (`scripts/ci-release.mjs`, même mécanique que le
-  fork voisin `zra` : API Gitea/Forgejo ou GitHub selon `GITHUB_SERVER_URL`).
+  avec les `.nupkg` en assets (`scripts/ci-release.mjs`, API Gitea/Forgejo ou
+  GitHub selon `GITHUB_SERVER_URL`).
 
-Les trois suites sont lancées même si l'une échoue, pour voir tous les échecs
-d'un coup.
+Les trois suites sont lancées même si l'une échoue, pour exposer tous les échecs en
+un seul passage.
 
 L'étiquette doit valoir la version calculée (`v1.8.1-pp.1` → `1.8.1-pp.1`), le
 gate échoue sinon.
@@ -216,7 +213,7 @@ gate échoue sinon.
 4. `dotnet test` complet (voir ci-dessus ; comparer à la baseline upstream si
    la machine n'est pas en culture neutre).
 5. Tag `v<version>-pp.1`, push : la CI packe et publie.
-6. Bump des versions chez les consommateurs (revue de diff, pas automatique).
+6. Mettre à jour les versions chez les consommateurs (revue de diff, pas automatique).
 
 ## Reste hors périmètre
 
