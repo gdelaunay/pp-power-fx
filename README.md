@@ -21,6 +21,7 @@ trois fichiers, plus une transformation mécanique rejouée à chaque rebase.
 |---|---|
 | `Directory.Build.targets` | signature, renommage assembly/paquet, version, métadonnées, injection de l'IVT, icône |
 | `src/pp/AssemblyInfo.Pp.cs` | liste `InternalsVisibleTo` du fork |
+| `src/pp/TestCulture.cs` | fige à `en-US` la culture des assemblies de test (voir section Tests) |
 | `scripts/apply-pp-delta.sh` | retire `, PublicKey=…` des `AssemblyProperties.cs` d'upstream |
 
 ### Signature coupée
@@ -96,24 +97,19 @@ for p in Core Interpreter Json; do
 done
 ```
 
-Les tests upstream dépendent de la culture du système : sur un poste Windows
-français, environ 590 tests échouent sur des messages et noms d'affichage
-localisés, **à l'identique sur `release/1.8` non modifié**. La CI les exécute
-sur Linux en culture neutre, où la suite est verte. Pour comparer sur un poste
-local, lancer la même commande dans un worktree de `origin/release/1.8`.
+Les tests upstream tournent sur Windows, comme upstream (`src/build/yaml/
+powerfx-ci.yml`) : la suite n'est pas portable (NLS vs ICU, chemins, `\r\n`,
+messages réseau localisés). Le runner Windows étant un poste en fr-FR,
+`src/pp/TestCulture.cs` est compilé dans chaque assembly de test (`net7.0`) et
+fige `CultureInfo.DefaultThreadCurrentCulture` / `CurrentUICulture` à `en-US` :
+sans ça, environ 590 tests échouent sur des messages et des noms d'affichage
+localisés, y compris sur `release/1.8` non modifié. Les tests qui changent
+explicitement de culture (validation des `fr-FR`, etc.) ne sont pas affectés.
 
-Deux exceptions dans le gate, toutes deux liées au runner et non au delta, et
-listées explicitement dans les workflows :
-
-- `CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest` interroge
-  `https://0.1.2.3` en attendant un « unreachable network » immédiat ; sans
-  route sortante la connexion pend jusqu'au timeout `HttpClient` (100 s) ;
-- `ResourceValidationTests.TestStringResourcesTryGetLocaleParam` attend
-  `CultureNotFoundException` sur `"invalid-"` : NLS (Windows) la lève, ICU
-  (Linux) accepte tout tag BCP-47 bien formé.
-
-Les trois suites sont lancées même si l'une échoue, pour voir tous les échecs
-d'un coup.
+Un seul test reste dépendant de l'environnement et est exclu dans les
+workflows : `CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest`
+compare le message d'une `SocketException`, localisé par **l'OS** et non par
+.NET — il n'est vert que sur un Windows anglais.
 
 ## Publication
 
@@ -142,10 +138,13 @@ trieraient dessous.
 `.github/workflows/` (GitHub le lit nativement, Forgejo en repli) :
 
 - `ci.yml` — sur push et pull request : build des trois libs et suite de tests
-  upstream, sur Linux uniquement (les tests dépendent de la culture système) ;
+  upstream, sur le runner Windows (plateforme d'upstream) ;
 - `release.yml` — sur étiquette `v*` : gate (tag == version calculée, puis les
   mêmes tests), pack, et `dotnet nuget push` vers le feed Forgejo
   (secret `FORGEJO_TOKEN`, permission *package write*).
+
+Les trois suites sont lancées même si l'une échoue, pour voir tous les échecs
+d'un coup.
 
 L'étiquette doit valoir la version calculée (`v1.8.1-pp.1` → `1.8.1-pp.1`), le
 gate échoue sinon.

@@ -7,14 +7,12 @@ name: CI
 # premier dossier trouvé).
 #
 # Runners :
-#   GitHub  : hébergés (ubuntu-latest).
-#   Forgejo : self-hostés — Linux sur le poste Debian/KDE (p350), label
-#             ubuntu-latest. Le label est un nom de routage, pas un OS.
+#   GitHub  : hébergés (windows-latest).
+#   Forgejo : self-hosté — Windows sur le poste Fractal, label windows-latest.
+#             Le label est un nom de routage, pas un OS.
 #
-# Pas de job Windows : les tests upstream dépendent de la culture système et
-# échouent par centaines sur un Windows français (messages et noms d'affichage
-# localisés), y compris sur la branche upstream non modifiée. Seul le Linux en
-# culture neutre donne la suite verte.
+# Windows uniquement, comme upstream (src/build/yaml/powerfx-ci.yml) : la suite
+# n'est pas portable (NLS vs ICU, chemins, \r\n, messages réseau localisés).
 
 on:
   push:
@@ -33,7 +31,7 @@ defaults:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       # 10.0.x construit, 7.0.x fournit le runtime des tests (cible net7.0).
@@ -48,17 +46,15 @@ jobs:
             dotnet build "src/libraries/Microsoft.PowerFx.$p/Microsoft.PowerFx.$p.csproj" -c Release
           done
       - name: Tests upstream
-        # Tests upstream dépendants du runner, exclus explicitement (le reste du
-        # gate n'est pas assoupli) :
-        # - GetDetailedExceptionMessage_WebRequest interroge https://0.1.2.3 en
-        #   attendant un « unreachable network » immédiat ; sans route sortante
-        #   la connexion pend jusqu'au timeout HttpClient (100 s) et échoue ;
-        # - TestStringResourcesTryGetLocaleParam attend CultureNotFoundException
-        #   sur « invalid- » : NLS (Windows) la lève, ICU (Linux) accepte tout
-        #   tag BCP-47 bien formé.
+        # Le poste est en fr-FR : src/pp/TestCulture.cs fige la culture des
+        # assemblies de test à en-US (ce que la suite suppose).
+        #
+        # Un seul test reste dépendant de l'environnement :
+        # GetDetailedExceptionMessage_WebRequest compare le message socket de
+        # Windows, localisé par l'OS (ici « Une opération a été tentée sur un
+        # réseau impossible à atteindre. ») et non par .NET.
         run: |
           filter='FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest'
-          filter="$filter&FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.ResourceValidationTests.TestStringResourcesTryGetLocaleParam"
           fail=0
           for t in Core Interpreter Json; do
             dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release --filter "$filter" || fail=1

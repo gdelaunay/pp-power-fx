@@ -75,5 +75,13 @@
     <None Remove="$(MSBuildProjectDirectory)\icon.png" />
     <None Include="$(MSBuildProjectDirectory)\icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
+  <!--
+    Projets de test (net7.0 uniquement : [ModuleInitializer] n'existe pas en
+    net462) : fige la culture à en-US au chargement de l'assembly de test, la
+    suite upstream supposant un agent Windows anglais. Voir src/pp/TestCulture.cs.
+  -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests')) And '$(TargetFramework)' == 'net7.0'">
+    <Compile Include="$(MSBuildThisFileDirectory)src\pp\TestCulture.cs" Link="Properties\TestCulture.Pp.cs" />
+  </ItemGroup>
 
 </Project>

@@ -8,9 +8,9 @@ name: Release
 # premier dossier trouvé).
 #
 # Runners :
-#   GitHub  : hébergés (ubuntu-latest).
-#   Forgejo : self-hostés — Linux sur le poste Debian/KDE (p350), label
-#             ubuntu-latest. Le label est un nom de routage, pas un OS.
+#   GitHub  : hébergés (windows-latest).
+#   Forgejo : self-hosté — Windows sur le poste Fractal, label windows-latest.
+#             Le label est un nom de routage, pas un OS.
 #
 # Secret requis : FORGEJO_TOKEN (token Forgejo, permission package write).
 
@@ -24,7 +24,7 @@ defaults:
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -42,10 +42,11 @@ jobs:
             exit 1
           fi
       - name: Gate — tests
-        # Mêmes exclusions que dans ci.yml (voir le commentaire sur place).
+        # Mêmes conditions que ci.yml (voir les commentaires sur place) : culture
+        # figée à en-US par src/pp/TestCulture.cs, et l'unique test comparant un
+        # message socket localisé par l'OS exclu.
         run: |
           filter='FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest'
-          filter="$filter&FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.ResourceValidationTests.TestStringResourcesTryGetLocaleParam"
           fail=0
           for t in Core Interpreter Json; do
             dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release --filter "$filter" || fail=1
@@ -54,7 +55,7 @@ jobs:
 
   publish:
     needs: gate
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
