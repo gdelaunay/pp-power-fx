@@ -51,7 +51,7 @@ nuget.org, en `1.8.1` ; les autres projets de la solution (`Connectors`, `Repl`,
 ## Delta du fork
 
 Aucun `.csproj` d'upstream n'est modifié. Tout le comportement du fork vient de
-trois fichiers, plus une transformation mécanique rejouée à chaque rebase.
+quatre fichiers, plus une transformation mécanique rejouée à chaque rebase.
 
 | Fichier | Rôle |
 |---|---|
@@ -117,6 +117,28 @@ une ligne par consommateur, dans un fichier à nous.
 Corollaire de cette liste nominative : **le nom d'assembly des consommateurs
 est contractuel**. Renommer `Pp.Canvas`, `PpFx` ou `pp-canvas` coupe l'accès aux
 internes ; c'est un changement d'API, pas un détail de build.
+
+### Internes additionnels ouverts (pp.2)
+
+L'IVT n'ouvre que les membres `internal`. Le moteur canvas (Pp.Canvas, extrait
+du runtimes) touchait des membres que l'ancienne publicization IL ouvrait aussi —
+`private`, inaccessible par IVT. Ils passent en `internal`, chaque ligne justifiée
+par son consommateur :
+
+| Fichier upstream | Membre | Pourquoi |
+|---|---|---|
+| `Core/Public/Values/CollectionTableValue.cs` | `_sourceMutableIndex` : `private` → `internal` | lu par la gestion des sources mutables du moteur canvas |
+| `Interpreter/Values/LambdaFormulaValue.cs` | `_tree`, `_runner`, `_context` : `private` → `internal` | réévaluation d'un lambda dans la portée d'une ligne de galerie (`InRow`) |
+
+Élargir ces membres plutôt que tout exposer : accès minimal, auditable ligne par
+ligne, rien de devenu API publique. À rejouer en cas de conflit au rebase — deux
+fichiers, jamais remaniés par upstream.
+
+Un cas à part : surcharger un membre `private protected` d'une autre assembly
+est légal (mêmes modificateurs déclarés) — c'est ainsi que `PpCanvas.Typing.StudioEngine`
+_surcharge_ `Engine.CreateResolver` sans aucun delta ici ; l'_invocation_ directe,
+elle, reste interdite : le consommateur construit son résolveur deux fois, une
+pour l'override, une pour ses propres appels.
 
 ## Build, tests, pack
 
