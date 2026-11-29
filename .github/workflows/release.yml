@@ -42,12 +42,15 @@ jobs:
             exit 1
           fi
       - name: Gate — tests
-        # Même exclusion que dans ci.yml (voir le commentaire).
+        # Mêmes exclusions que dans ci.yml (voir le commentaire sur place).
         run: |
           filter='FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest'
+          filter="$filter&FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.ResourceValidationTests.TestStringResourcesTryGetLocaleParam"
+          fail=0
           for t in Core Interpreter Json; do
-            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release --filter "$filter"
+            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release --filter "$filter" || fail=1
           done
+          exit $fail
 
   publish:
     needs: gate

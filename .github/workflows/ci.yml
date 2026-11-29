@@ -48,12 +48,19 @@ jobs:
             dotnet build "src/libraries/Microsoft.PowerFx.$p/Microsoft.PowerFx.$p.csproj" -c Release
           done
       - name: Tests upstream
-        # Un test upstream sort sur le réseau : CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest
-        # interroge https://0.1.2.3 en attendant un « unreachable network » immédiat. Sur le runner (pas de
-        # route sortante) la connexion pend jusqu'au timeout HttpClient de 100 s et le test échoue, sans
-        # rapport avec le delta du fork. Exclu explicitement plutôt que de rendre le gate aveugle.
+        # Tests upstream dépendants du runner, exclus explicitement (le reste du
+        # gate n'est pas assoupli) :
+        # - GetDetailedExceptionMessage_WebRequest interroge https://0.1.2.3 en
+        #   attendant un « unreachable network » immédiat ; sans route sortante
+        #   la connexion pend jusqu'au timeout HttpClient (100 s) et échoue ;
+        # - TestStringResourcesTryGetLocaleParam attend CultureNotFoundException
+        #   sur « invalid- » : NLS (Windows) la lève, ICU (Linux) accepte tout
+        #   tag BCP-47 bien formé.
         run: |
           filter='FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest'
+          filter="$filter&FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.ResourceValidationTests.TestStringResourcesTryGetLocaleParam"
+          fail=0
           for t in Core Interpreter Json; do
-            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release --filter "$filter"
+            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release --filter "$filter" || fail=1
           done
+          exit $fail

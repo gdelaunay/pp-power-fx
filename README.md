@@ -102,11 +102,18 @@ localisés, **à l'identique sur `release/1.8` non modifié**. La CI les exécut
 sur Linux en culture neutre, où la suite est verte. Pour comparer sur un poste
 local, lancer la même commande dans un worktree de `origin/release/1.8`.
 
-Une exception dans le gate : `CoreUtilExtensionTests.
-GetDetailedExceptionMessage_WebRequest` interroge `https://0.1.2.3` en attendant
-un « unreachable network » immédiat ; sur un runner sans route sortante la
-connexion pend jusqu'au timeout `HttpClient` (100 s) et le test échoue. Il est
-exclus explicitement dans les workflows (voir le commentaire sur place).
+Deux exceptions dans le gate, toutes deux liées au runner et non au delta, et
+listées explicitement dans les workflows :
+
+- `CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest` interroge
+  `https://0.1.2.3` en attendant un « unreachable network » immédiat ; sans
+  route sortante la connexion pend jusqu'au timeout `HttpClient` (100 s) ;
+- `ResourceValidationTests.TestStringResourcesTryGetLocaleParam` attend
+  `CultureNotFoundException` sur `"invalid-"` : NLS (Windows) la lève, ICU
+  (Linux) accepte tout tag BCP-47 bien formé.
+
+Les trois suites sont lancées même si l'une échoue, pour voir tous les échecs
+d'un coup.
 
 ## Publication
 
