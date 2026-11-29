@@ -66,6 +66,13 @@
     <!-- Icône du fork : PackageIcon (et l'ancien PackageIconUrl) ne pointent pas sur l'icône de Microsoft. -->
     <PackageIcon>pp-icon.png</PackageIcon>
     <PackageIconUrl></PackageIconUrl>
+    <!--
+      Upstream génère le paquet pendant le build (`GeneratePackageOnBuild` dans
+      Core). Sur un arbre frais, ce pack s'exécute avant la copie des assemblies
+      satellites dans bin/ et échoue (NU5026 : bg-BG\…resources.dll absent).
+      Le fork ne packe que sur demande explicite (`dotnet pack`).
+    -->
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Microsoft.PowerFx.Core' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Interpreter' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Json'">
