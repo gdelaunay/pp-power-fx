@@ -36,16 +36,20 @@ ouverts aux assemblies autorisées : les consommateurs prennent une
 
 ## Paquets
 
-| Paquet | Rôle | Page Forgejo |
-|---|---|---|
-| `Pp.PowerFx.Core` | compilateur et analyseur du langage | [`pp.powerfx.core`](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.core) |
-| `Pp.PowerFx.Interpreter` | interpréteur (évaluation des formules) | [`pp.powerfx.interpreter`](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.interpreter) |
-| `Pp.PowerFx.Json` | fonctions JSON (`ParseJSON`, `AsType`…) | [`pp.powerfx.json`](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.json) |
+| Name | Released Package |
+|------|------------------|
+| `Pp.PowerFx.Core` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Core&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.core) |
+| `Pp.PowerFx.Interpreter` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Interpreter&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.interpreter) |
+| `Pp.PowerFx.Json` | [![NuGet](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Fpackages%2Fgdelaunay%3Ftype%3Dnuget%26q%3DPp.PowerFx.Json&query=%24%5B0%5D.version&label=Latest&logo=nuget&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.json) |
+| `Microsoft.PowerFx.Transport.Attributes` | [![NuGet](https://img.shields.io/nuget/vpre/Microsoft.PowerFx.Transport.Attributes?label=Latest&logo=nuget)](https://www.nuget.org/packages/Microsoft.PowerFx.Transport.Attributes/) |
 
-Versionnés `<version upstream>-pp.<révision fork>` (ex. `1.8.1-pp.1`), publiés sur
-le feed Forgejo. Les autres projets de la solution (`Connectors`, `Repl`,
-`LanguageServerProtocol`) ne sont pas publiés ; `Microsoft.PowerFx.Transport.Attributes`
-reste celui de nuget.org, en `1.8.1`.
+Versionnés `<version upstream>-pp.<révision fork>` (ex. `1.8.1-pp.1`) et publiés
+sur le feed Forgejo. `Microsoft.PowerFx.Transport.Attributes` reste celui de
+nuget.org, en `1.8.1` ; les autres projets de la solution (`Connectors`, `Repl`,
+`LanguageServerProtocol`) ne sont pas publiés.
+
+Badges : `dynamic/json` de shields sur l'API Forgejo, le filtre `q` réduisant la
+liste à un paquet (`$[0].version`).
 
 ## Delta du fork
 
