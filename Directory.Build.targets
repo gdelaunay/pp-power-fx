@@ -12,7 +12,7 @@
 
   <PropertyGroup>
     <UpstreamVersion>1.8.1</UpstreamVersion>
-    <ForkRevision Condition="'$(ForkRevision)' == ''">1</ForkRevision>
+    <ForkRevision Condition="'$(ForkRevision)' == ''">2</ForkRevision>
     <PpPackageVersion>$(UpstreamVersion)-pp.$(ForkRevision)</PpPackageVersion>
   </PropertyGroup>
 

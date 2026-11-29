@@ -23,7 +23,7 @@ namespace Microsoft.PowerFx.Types
 
         // Additional capabilities. 
         private readonly IReadOnlyList<T> _sourceIndex; // maybe null. supports index 
-        private readonly IList<T> _sourceMutableIndex; // maybe null. supports index and mutation
+        internal readonly IList<T> _sourceMutableIndex; // maybe null. supports index and mutation
         private readonly IReadOnlyCollection<T> _sourceCount; // maybe null. supports count
         private readonly ICollection<T> _sourceList; // maybe null. supports mutation
 

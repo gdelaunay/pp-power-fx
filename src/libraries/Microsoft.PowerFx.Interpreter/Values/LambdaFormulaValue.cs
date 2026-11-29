@@ -13,11 +13,11 @@ namespace Microsoft.PowerFx.Types
     [DebuggerDisplay("{_tree}")]
     internal class LambdaFormulaValue : FormulaValue
     {
-        private readonly IntermediateNode _tree;
+        internal readonly IntermediateNode _tree;
 
-        private readonly EvalVisitor _runner;
+        internal readonly EvalVisitor _runner;
 
-        private readonly EvalVisitorContext _context;
+        internal readonly EvalVisitorContext _context;
 
         // Lambdas don't get a special type. 
         // Type is the type the lambda evaluates too. 
