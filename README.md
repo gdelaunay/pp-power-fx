@@ -34,6 +34,19 @@ ouverts aux assemblies autorisées : les consommateurs prennent une
 | **Licence** | MIT (Copyright Microsoft Corporation), identique à upstream |
 | **Langage et documentation** | [dépôt upstream](https://github.com/microsoft/Power-Fx) (`docs/`) ; ce dépôt ne contient que le delta de packaging |
 
+## Paquets
+
+| Paquet | Rôle | Page Forgejo |
+|---|---|---|
+| `Pp.PowerFx.Core` | compilateur et analyseur du langage | [`pp.powerfx.core`](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.core) |
+| `Pp.PowerFx.Interpreter` | interpréteur (évaluation des formules) | [`pp.powerfx.interpreter`](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.interpreter) |
+| `Pp.PowerFx.Json` | fonctions JSON (`ParseJSON`, `AsType`…) | [`pp.powerfx.json`](https://forgejo.gdelaunay.fr/gdelaunay/-/packages/nuget/pp.powerfx.json) |
+
+Versionnés `<version upstream>-pp.<révision fork>` (ex. `1.8.1-pp.1`), publiés sur
+le feed Forgejo. Les autres projets de la solution (`Connectors`, `Repl`,
+`LanguageServerProtocol`) ne sont pas publiés ; `Microsoft.PowerFx.Transport.Attributes`
+reste celui de nuget.org, en `1.8.1`.
+
 ## Delta du fork
 
 Aucun `.csproj` d'upstream n'est modifié. Tout le comportement du fork vient de
@@ -152,9 +165,13 @@ https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json
 for pkg in artifacts/*.nupkg; do
   dotnet nuget push "$pkg" \
     --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
-    --api-key "$NUGET_TOKEN"
+    --api-key "$NUGET_TOKEN" \
+    --no-symbols
 done
 ```
+
+Forgejo n'accepte pas les symbol packages (`.snupkg`) : les projets publiés sont
+configurés sans (`IncludeSymbols=false`) et le push passe `--no-symbols`.
 
 Côté consommateur : `nuget.config` avec ce feed + nuget.org et un
 `<packageSourceMapping>` routant `Pp.PowerFx.*` vers Forgejo, `*` vers

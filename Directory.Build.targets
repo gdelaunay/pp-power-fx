@@ -73,6 +73,11 @@
       Le fork ne packe que sur demande explicite (`dotnet pack`).
     -->
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <!--
+      Forgejo n'accepte pas les symbol packages (PUT /symbolpackage → 400), et le
+      client NuGet pousse le .snupkg voisin automatiquement : on n'en produit pas.
+    -->
+    <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Microsoft.PowerFx.Core' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Interpreter' Or '$(MSBuildProjectName)' == 'Microsoft.PowerFx.Json'">
