@@ -53,11 +53,8 @@ Upstream signe ses assemblies (nom fort, signature différée) et déclare ses
 satisfaire un tel ami (`CS1726`) : le fork coupe donc le strong-naming
 globalement (`SignAssembly`, `DelaySign`, `AssemblyOriginatorKeyFile`) et
 `scripts/apply-pp-delta.sh` retire les `, PublicKey=…`. Les assemblies du fork
-sortent en `PublicKeyToken=null`.
-
-Corollaire : **le nom d'assembly des consommateurs est contractuel**. Renommer
-`Pp.Canvas`, `PpFx` ou `pp-canvas` coupe l'accès aux internes ; c'est un
-changement d'API, pas un détail de build.
+sortent en `PublicKeyToken=null` : un ami n'est plus identifié par (nom, clé)
+mais par son seul nom simple.
 
 ### Renommage assembly et paquet
 
@@ -102,6 +99,10 @@ Une liste nominative plutôt que des internes passés en `public` : `Core` compt
 plus remués d'upstream (conflits à chaque rebase) et qui casseraient
 `PublicSurfaceTests`, qui vérifie la surface publique exacte. Coût de l'IVT :
 une ligne par consommateur, dans un fichier à nous.
+
+Corollaire de cette liste nominative : **le nom d'assembly des consommateurs
+est contractuel**. Renommer `Pp.Canvas`, `PpFx` ou `pp-canvas` coupe l'accès aux
+internes ; c'est un changement d'API, pas un détail de build.
 
 ## Build, tests, pack
 
