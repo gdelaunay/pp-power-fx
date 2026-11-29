@@ -1,7 +1,8 @@
 name: Release
 
-# Sur étiquette v* : gate (tag == version calculée + suite de tests upstream)
-# puis pack des trois paquets et push vers le feed NuGet Forgejo.
+# Sur étiquette v* : gate (tag == version calculée + suite de tests upstream),
+# pack des trois paquets, push vers le feed NuGet Forgejo, puis création de la
+# release du tag avec les .nupkg en assets (comme le fork voisin zra).
 #
 # Ce fichier vit dans .github/workflows — GitHub le lit nativement, Forgejo le
 # lit en repli (pas de dossier .forgejo/workflows : Forgejo ne lit que le
@@ -17,6 +18,9 @@ name: Release
 on:
   push:
     tags: ['v*']
+
+permissions:
+  contents: write
 
 defaults:
   run:
@@ -61,6 +65,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Pack
         run: |
           for p in Core Interpreter Json; do
@@ -74,3 +81,7 @@ jobs:
             --source https://forgejo.gdelaunay.fr/api/packages/gdelaunay/nuget/index.json \
             --api-key "$NUGET_TOKEN" \
             --skip-duplicate
+      - name: Release du tag (assets .nupkg)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ci-release.mjs --dir artifacts

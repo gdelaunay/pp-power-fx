@@ -7,10 +7,12 @@
 **Fork de Microsoft Power Fx 1.8.1, socle du runtime [`Pp.Canvas`](https://forgejo.gdelaunay.fr/gdelaunay/pp-canvas).**
 
 [![CI](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions/workflows/ci.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions)
+[![Release workflow](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions/workflows/release.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases)
+[![Release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fforgejo.gdelaunay.fr%2Fapi%2Fv1%2Frepos%2Fgdelaunay%2Fpp-power-fx%2Freleases%2Flatest&query=%24.tag_name&label=release&color=blue)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases)
 [![Base](https://img.shields.io/badge/base-Power%20Fx%201.8.1-blue)](https://github.com/microsoft/Power-Fx)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[**Upstream**](https://github.com/microsoft/Power-Fx) · [**Delta du fork**](#delta-du-fork) · [**Build et tests**](#build-tests-pack) · [**Publication**](#publication) · [**Rebase**](#rebase-sur-une-nouvelle-release-upstream)
+[**Upstream**](https://github.com/microsoft/Power-Fx) · [**Releases**](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/releases) · [**Paquets**](https://forgejo.gdelaunay.fr/gdelaunay/-/packages) · [**Delta du fork**](#delta-du-fork) · [**Build et tests**](#build-tests-pack) · [**Publication**](#publication) · [**Rebase**](#rebase-sur-une-nouvelle-release-upstream)
 
 </div>
 
@@ -166,8 +168,10 @@ trieraient dessous.
 - `ci.yml` — sur push et pull request : build des trois libs et suite de tests
   upstream, sur le runner Windows (plateforme d'upstream) ;
 - `release.yml` — sur étiquette `v*` : gate (tag == version calculée, puis les
-  mêmes tests), pack, et `dotnet nuget push` vers le feed Forgejo
-  (secret `NUGET_TOKEN`, permission *package write*).
+  mêmes tests), pack, `dotnet nuget push` vers le feed Forgejo (secret
+  `NUGET_TOKEN`, permission *package write*), puis création de la release du tag
+  avec les `.nupkg` en assets (`scripts/ci-release.mjs`, même mécanique que le
+  fork voisin `zra` : API Gitea/Forgejo ou GitHub selon `GITHUB_SERVER_URL`).
 
 Les trois suites sont lancées même si l'une échoue, pour voir tous les échecs
 d'un coup.
