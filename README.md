@@ -1,8 +1,16 @@
+<img src="PowerFx_scalable.svg" width="48" align="right" alt="logo Power Fx">
+
 # Pp.PowerFx
 
-Fork de [Microsoft Power Fx](https://github.com/microsoft/Power-Fx) dont le seul
-objet est de **publier des paquets qui ouvrent leurs internes** aux assemblies
-consommatrices, sans que celles-ci aient à publiciser l'IL ni à signer.
+[![ci](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions/workflows/ci.yml/badge.svg)](https://forgejo.gdelaunay.fr/gdelaunay/pp-power-fx/actions)
+[![base](https://img.shields.io/badge/base-Power%20Fx%201.8.1-blue)](https://github.com/microsoft/Power-Fx)
+![licence](https://img.shields.io/badge/licence-MIT-green)
+
+Fork **non officiel** de [Microsoft Power Fx](https://github.com/microsoft/Power-Fx)
+dont le seul objet est de **publier des paquets qui ouvrent leurs internes** aux
+assemblies consommatrices, sans que celles-ci aient à publiciser l'IL ni à
+signer. Ni affilié ni approuvé par Microsoft : « Power Fx » et son logo restent
+la propriété de Microsoft.
 
 - Base upstream : Microsoft.PowerFx **1.8.1** — branche upstream `release/1.8`
   (commit `Cut public release 1.8.0`), conservée intacte sur `origin`.
@@ -11,6 +19,8 @@ consommatrices, sans que celles-ci aient à publiciser l'IL ni à signer.
   `Pp.PowerFx.Json`, versionnés `<version upstream>-pp.<révision fork>`
   (ex. `1.8.1-pp.1`).
 - Licence : MIT (Copyright Microsoft Corporation), identique à upstream.
+- Langage, documentation et exemples : [dépôt upstream](https://github.com/microsoft/Power-Fx)
+  (`docs/`) ; ce dépôt ne contient que le delta de packaging.
 
 ## Delta du fork
 
@@ -74,6 +84,12 @@ Les deux dernières lignes sont indispensables : le renommage d'assembly de
 `Microsoft.PowerFx.Connectors`, `.Repl` et `.LanguageServerProtocol` ne sont
 pas publiés : ils restent dans l'arbre, compilés contre `Pp.PowerFx.Core`, mais
 ne sont pas packagés.
+
+Une liste nominative plutôt que des internes passés en `public` : `Core` compte
+681 types `internal`, qu'il faudrait patcher un par un dans les fichiers les
+plus remués d'upstream (conflits à chaque rebase) et qui casseraient
+`PublicSurfaceTests`, qui vérifie la surface publique exacte. Coût de l'IVT :
+une ligne par consommateur, dans un fichier à nous.
 
 ## Build, tests, pack
 
