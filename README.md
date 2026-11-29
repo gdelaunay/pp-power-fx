@@ -102,7 +102,7 @@ powerfx-ci.yml`) : la suite n'est pas portable (NLS vs ICU, chemins, `\r\n`,
 messages réseau localisés). Le runner Windows étant un poste en fr-FR,
 `src/pp/TestCulture.cs` est compilé dans chaque assembly de test (`net7.0`) et
 fige `CultureInfo.DefaultThreadCurrentCulture` / `CurrentUICulture` à `en-US` :
-sans ça, environ 590 tests échouent sur des messages et des noms d'affichage
+sans ça, environ 586 tests échouent sur des messages et des noms d'affichage
 localisés, y compris sur `release/1.8` non modifié. Les tests qui changent
 explicitement de culture (validation des `fr-FR`, etc.) ne sont pas affectés.
 

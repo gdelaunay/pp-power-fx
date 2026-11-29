@@ -5,9 +5,9 @@
     src/Directory.Build.props et après le corps des .csproj : les propriétés
     définies ici gagnent sur celles d'upstream. Aucun .csproj n'est modifié.
 
-    Nerdbank.GitVersioning (version.json) n'écrase pas une version déjà fixée :
-    ses propriétés sont marquées HonorPresetValue, une valeur définie à
-    l'évaluation est conservée.
+    NBGV n'écrase pas ces versions : il honore toute valeur déjà fixée à
+    l'évaluation (propriétés HonorPresetValue). Il est de toute façon inerte
+    ici, le Directory.Build.props de la racine étant masqué par celui de src/.
   -->
 
   <PropertyGroup>
