@@ -102,6 +102,12 @@ localisés, **à l'identique sur `release/1.8` non modifié**. La CI les exécut
 sur Linux en culture neutre, où la suite est verte. Pour comparer sur un poste
 local, lancer la même commande dans un worktree de `origin/release/1.8`.
 
+Une exception dans le gate : `CoreUtilExtensionTests.
+GetDetailedExceptionMessage_WebRequest` interroge `https://0.1.2.3` en attendant
+un « unreachable network » immédiat ; sur un runner sans route sortante la
+connexion pend jusqu'au timeout `HttpClient` (100 s) et le test échoue. Il est
+exclus explicitement dans les workflows (voir le commentaire sur place).
+
 ## Publication
 
 Feed NuGet Forgejo, un feed par propriétaire :

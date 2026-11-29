@@ -42,9 +42,11 @@ jobs:
             exit 1
           fi
       - name: Gate — tests
+        # Même exclusion que dans ci.yml (voir le commentaire).
         run: |
+          filter='FullyQualifiedName!=Microsoft.PowerFx.Core.Tests.CoreUtilExtensionTests.GetDetailedExceptionMessage_WebRequest'
           for t in Core Interpreter Json; do
-            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release
+            dotnet test "src/tests/.Net7.0/Microsoft.PowerFx.$t.Tests/Microsoft.PowerFx.$t.Tests.csproj" -c Release --filter "$filter"
           done
 
   publish:
